@@ -1,0 +1,202 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Orbitron", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-jet: #0A0A0A;
+  --color-obsidian: #111114;
+  --color-graphite: #18181D;
+  --color-cerulean: #007BA7;
+  --color-rose: #FF2D95;
+  --color-ink: #F5F5F7;
+  --color-muted: #8E8E98;
+}
+
+:root {
+  color-scheme: dark;
+  --brand-jet: #0A0A0A;
+  --brand-surface: #111114;
+  --brand-cerulean: #007BA7;
+  --brand-rose: #FF2D95;
+  --brand-ink: #F5F5F7;
+  --brand-muted: #8E8E98;
+}
+
+html {
+  background-color: var(--brand-jet);
+  color: var(--brand-ink);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+}
+
+body {
+  background-color: var(--brand-jet);
+  color: var(--brand-ink);
+  overflow-x: clip;
+  letter-spacing: 0.01em;
+}
+
+/* Balanced headlines */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+/* Official brand Cerulean Blue to Neon Rose selective gradient */
+.text-brand-gradient {
+  background: linear-gradient(108deg, #007BA7 0%, #3FA7CE 38%, #FF2D95 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.bg-brand-gradient {
+  background: linear-gradient(120deg, #007BA7 0%, #FF2D95 100%);
+}
+
+/* Liquid Glass Panel (uses solid/translucent rgba without heavy blur over WebGL) */
+.liquid-glass {
+  background: linear-gradient(
+    145deg,
+    rgba(20, 20, 25, 0.88) 0%,
+    rgba(10, 10, 12, 0.92) 100%
+  );
+  border: 1px solid rgba(245, 245, 247, 0.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 20px 50px rgba(0, 0, 0, 0.55);
+}
+
+.liquid-glass-interactive {
+  background: linear-gradient(
+    145deg,
+    rgba(22, 22, 28, 0.9) 0%,
+    rgba(10, 10, 12, 0.94) 100%
+  );
+  border: 1px solid rgba(245, 245, 247, 0.09);
+  transition:
+    border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.liquid-glass-interactive:hover {
+  border-color: rgba(0, 123, 167, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 24px 60px rgba(0, 0, 0, 0.65),
+    0 0 36px rgba(0, 123, 167, 0.14);
+}
+
+/* Controlled dual-accent lighting pulse for portrait atmosphere */
+@keyframes ambientPulseCerulean {
+  0%, 100% {
+    opacity: 0.42;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    opacity: 0.65;
+    transform: translate3d(8px, -6px, 0) scale(1.06);
+  }
+}
+
+@keyframes ambientPulseRose {
+  0%, 100% {
+    opacity: 0.36;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    opacity: 0.58;
+    transform: translate3d(-8px, 6px, 0) scale(1.05);
+  }
+}
+
+@keyframes liquidMorph {
+  0%, 100% {
+    border-radius: 44% 56% 52% 48% / 48% 42% 58% 52%;
+    transform: rotate(0deg) scale(1);
+  }
+  33% {
+    border-radius: 58% 42% 46% 54% / 42% 56% 44% 58%;
+    transform: rotate(6deg) scale(1.03);
+  }
+  66% {
+    border-radius: 46% 54% 60% 40% / 55% 44% 56% 45%;
+    transform: rotate(-4deg) scale(0.98);
+  }
+}
+
+@keyframes fluidSheen {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.animate-ambient-cerulean {
+  animation: ambientPulseCerulean 9s ease-in-out infinite;
+}
+
+.animate-ambient-rose {
+  animation: ambientPulseRose 11s ease-in-out infinite;
+}
+
+.animate-liquid-morph {
+  animation: liquidMorph 14s ease-in-out infinite;
+}
+
+.animate-fluid-sheen {
+  background-size: 220% 220%;
+  animation: fluidSheen 10s ease-in-out infinite;
+}
+
+/* Chromatic text edge subtle effect on hover */
+.chromatic-hover {
+  transition: text-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.chromatic-hover:hover {
+  text-shadow:
+    -1.5px 0 0 rgba(0, 123, 167, 0.65),
+    1.5px 0 0 rgba(255, 45, 149, 0.65);
+}
+
+/* Hairline editorial divider */
+.editorial-divider {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 123, 167, 0.35) 28%,
+    rgba(255, 45, 149, 0.35) 72%,
+    transparent 100%
+  );
+}
+
+/* Accessible focus rings */
+:focus-visible {
+  outline: 2px solid #007BA7;
+  outline-offset: 3px;
+}
+
+/* Reduced motion compliance */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-ambient-cerulean,
+  .animate-ambient-rose,
+  .animate-liquid-morph,
+  .animate-fluid-sheen {
+    animation: none !important;
+  }
+}
