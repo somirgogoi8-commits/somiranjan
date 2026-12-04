@@ -1,281 +1,507 @@
-import { useEffect, useState } from 'react';
-import { motion } from 'motion/react';
-import { ArrowUpRight, Code2, ExternalLink, X } from 'lucide-react';
-import { PORTFOLIO_CONFIG, type ProjectItem } from '../data/portfolioData';
-import {
-  filterProjectsByCategory,
-  type ProjectCategoryFilter,
-} from '../utils/portfolioHelpers';
+import React, { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ArrowUpRight, Maximize2, Monitor, Smartphone, Layers, X } from 'lucide-react';
+import { PORTFOLIO_CONFIG, type RealProjectShowcase } from '../data/portfolioData';
+import type { DeviceShowcaseView } from '../utils/portfolioHelpers';
 import { ResilientImage } from './LiquidMotionSystem';
 
-const CATEGORIES: readonly ProjectCategoryFilter[] = [
-  'All',
-  'Interactive',
-  'Visual Systems',
-  'Architecture',
-];
+gsap.registerPlugin(ScrollTrigger);
+
+interface ShowcaseStageProps {
+  project: RealProjectShowcase;
+  reversed: boolean;
+  onInspect: (project: RealProjectShowcase, initialDevice: 'desktop' | 'mobile') => void;
+}
+
+function ProjectShowcaseStage({ project, reversed, onInspect }: ShowcaseStageProps) {
+  const [viewMode, setViewMode] = useState<DeviceShowcaseView>('split');
+  const articleRef = useRef<HTMLElement | null>(null);
+  const desktopFrameRef = useRef<HTMLDivElement | null>(null);
+  const mobileFrameRef = useRef<HTMLDivElement | null>(null);
+  const tiltContainerRef = useRef<HTMLDivElement | null>(null);
+
+  const isRose = project.accentTone === 'rose';
+
+  // GSAP ScrollTrigger depth parallax between Desktop and Mobile device frames
+  useEffect(() => {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const article = articleRef.current;
+    const desktopEl = desktopFrameRef.current;
+    const mobileEl = mobileFrameRef.current;
+    if (prefersReduced || !article) return;
+
+    const ctx = gsap.context(() => {
+      if (desktopEl) {
+        gsap.fromTo(
+          desktopEl,
+          { y: 20 },
+          {
+            y: -20,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: article,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 0.45,
+            },
+          },
+        );
+      }
+
+      if (mobileEl) {
+        gsap.fromTo(
+          mobileEl,
+          { y: 46 },
+          {
+            y: -36,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: article,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 0.5,
+            },
+          },
+        );
+      }
+    }, article);
+
+    return () => ctx.revert();
+  }, [viewMode]);
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!tiltContainerRef.current) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const rect = tiltContainerRef.current.getBoundingClientRect();
+    const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+    const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+    tiltContainerRef.current.style.transform = `perspective(1200px) rotateY(${(nx * 4.5).toFixed(2)}deg) rotateX(${(-ny * 3.5).toFixed(2)}deg)`;
+  };
+
+  const handlePointerLeave = () => {
+    if (!tiltContainerRef.current) return;
+    tiltContainerRef.current.style.transform = 'perspective(1200px) rotateY(0deg) rotateX(0deg)';
+  };
+
+  return (
+    <article
+      ref={articleRef}
+      data-testid={`project-showcase-${project.id}`}
+      className="relative grid grid-cols-1 items-center gap-12 border-t border-white/[0.08] py-16 first:border-t-0 first:pt-4 lg:grid-cols-12 lg:gap-16 lg:py-24"
+    >
+      {/* DEVICE MOCKUP VISUAL STAGE */}
+      <div
+        className={`relative lg:col-span-7 ${reversed ? 'lg:order-2' : 'lg:order-1'}`}
+      >
+        {/* Subtle controlled studio rim behind hardware */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-6 opacity-25 blur-[90px]"
+          style={{
+            background: isRose
+              ? 'radial-gradient(circle at 60% 42%, rgba(255, 45, 149, 0.36), rgba(0, 123, 167, 0.22), transparent 72%)'
+              : 'radial-gradient(circle at 40% 42%, rgba(0, 123, 167, 0.44), rgba(255, 45, 149, 0.16), transparent 72%)',
+          }}
+        />
+
+        <div
+          ref={tiltContainerRef}
+          onPointerMove={handlePointerMove}
+          onPointerLeave={handlePointerLeave}
+          className="relative transition-transform duration-300 ease-out will-change-transform"
+        >
+          {/* SPLIT OR DESKTOP VIEW: Matte-Black Architectural Desktop Frame (non-Apple) */}
+          {viewMode !== 'mobile' && (
+            <div
+              ref={desktopFrameRef}
+              className={`relative overflow-hidden rounded-2xl border border-white/14 bg-[#0D0D10] shadow-[0_32px_90px_rgba(0,0,0,0.8)] will-change-transform ${
+                viewMode === 'split' ? 'lg:mr-14' : ''
+              }`}
+            >
+              {/* Architectural Matte Bezel Header */}
+              <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#121216] px-4 py-2.5">
+                <div className="flex items-center gap-2.5">
+                  <span
+                    aria-hidden="true"
+                    className={`h-[2px] w-5 ${isRose ? 'bg-[#FF2D95]' : 'bg-[#007BA7]'}`}
+                  />
+                  <span className="font-mono text-[11px] tracking-[0.14em] text-[#C8C8D2]">
+                    {project.domainLabel}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onInspect(project, 'desktop')}
+                  aria-label={`Inspect ${project.name} desktop preview`}
+                  className="inline-flex min-h-[32px] items-center gap-1.5 rounded-md px-2.5 text-[11px] font-medium tracking-[0.14em] whitespace-nowrap text-[#8E8E98] transition-colors hover:bg-white/[0.06] hover:text-[#F5F5F7]"
+                >
+                  <Maximize2 className="h-3.5 w-3.5" />
+                  <span>Inspect</span>
+                </button>
+              </div>
+
+              {/* Real Live Desktop Screenshot */}
+              <button
+                type="button"
+                onClick={() => onInspect(project, 'desktop')}
+                className="group relative block aspect-[16/10] w-full overflow-hidden bg-[#0A0A0A] text-left focus-visible:outline-none"
+              >
+                <ResilientImage
+                  src={project.desktopImage}
+                  alt={project.desktopImageAlt}
+                  fallbackTitle={`${project.name} Desktop`}
+                  loading="lazy"
+                  className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.02]"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent opacity-60 transition-opacity duration-300 group-hover:opacity-20"
+                />
+              </button>
+            </div>
+          )}
+
+          {/* FLOATING MATTE-BLACK MOBILE DEVICE MOCKUP */}
+          {viewMode === 'split' && (
+            <div
+              ref={mobileFrameRef}
+              className="mt-6 flex justify-center sm:mt-0 sm:block lg:absolute lg:right-0 lg:-bottom-8 lg:z-20 lg:w-[210px]"
+            >
+              <div className="w-[196px] overflow-hidden rounded-[26px] border border-white/18 bg-[#0C0C0F] p-2 shadow-[0_28px_70px_rgba(0,0,0,0.88)] sm:w-[210px]">
+                <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-white/15" />
+                <button
+                  type="button"
+                  onClick={() => onInspect(project, 'mobile')}
+                  aria-label={`Inspect ${project.name} mobile preview`}
+                  className="group relative block aspect-[9/19.2] w-full overflow-hidden rounded-[18px] bg-[#0A0A0A]"
+                >
+                  <ResilientImage
+                    src={project.mobileImage}
+                    alt={project.mobileImageAlt}
+                    fallbackTitle={`${project.name} Mobile`}
+                    loading="lazy"
+                    className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                  />
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* FOCUSED MOBILE-ONLY VIEW */}
+          {viewMode === 'mobile' && (
+            <div
+              ref={mobileFrameRef}
+              className="mx-auto flex max-w-[300px] justify-center py-2 will-change-transform"
+            >
+              <div className="w-full overflow-hidden rounded-[34px] border border-white/18 bg-[#0C0C0F] p-2.5 shadow-[0_32px_90px_rgba(0,0,0,0.88)]">
+                <div className="mx-auto mb-2.5 h-1.5 w-14 rounded-full bg-white/15" />
+                <button
+                  type="button"
+                  onClick={() => onInspect(project, 'mobile')}
+                  aria-label={`Inspect ${project.name} mobile preview`}
+                  className="group relative block aspect-[9/19.2] w-full overflow-hidden rounded-[24px] bg-[#0A0A0A]"
+                >
+                  <ResilientImage
+                    src={project.mobileImage}
+                    alt={project.mobileImageAlt}
+                    fallbackTitle={`${project.name} Mobile`}
+                    loading="lazy"
+                    className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                  />
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Interactive Device Preview Switcher */}
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 lg:mt-14">
+          <div
+            role="group"
+            aria-label={`${project.name} device mockup view`}
+            className="inline-flex items-center gap-1 rounded-xl border border-white/[0.08] bg-[#111114] p-1"
+          >
+            {(
+              [
+                { id: 'split', label: 'Desktop + Mobile', icon: Layers },
+                { id: 'desktop', label: 'Desktop', icon: Monitor },
+                { id: 'mobile', label: 'Mobile', icon: Smartphone },
+              ] as const
+            ).map(({ id, label, icon: Icon }) => {
+              const active = viewMode === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setViewMode(id)}
+                  aria-pressed={active}
+                  className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors duration-200 ${
+                    active
+                      ? isRose
+                        ? 'bg-[#FF2D95] text-white'
+                        : 'bg-[#007BA7] text-white'
+                      : 'text-[#8E8E98] hover:text-[#F5F5F7]'
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  <span>{label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <span className="font-mono text-xs tracking-[0.14em] text-[#8E8E98]">
+            Live Capture · {project.domainLabel}
+          </span>
+        </div>
+      </div>
+
+      {/* EDITORIAL PRODUCT NARRATIVE COLUMN */}
+      <div
+        className={`flex flex-col justify-center space-y-6 lg:col-span-5 ${
+          reversed ? 'lg:order-1' : 'lg:order-2'
+        }`}
+      >
+        {/* Clean Unboxed Metadata Line (Zero Pills) */}
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs tracking-[0.18em] text-[#8E8E98]">
+          <span className={`font-mono font-semibold ${isRose ? 'text-[#FF2D95]' : 'text-[#007BA7]'}`}>
+            PROJECT {project.index}
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>{project.locationNote}</span>
+          <span aria-hidden="true">·</span>
+          <span className="font-mono text-[#C8C8D2]">{project.domainLabel}</span>
+        </div>
+
+        {/* Display Title & Subtitle */}
+        <div className="space-y-2.5">
+          <h3 className="font-display text-[clamp(2.1rem,4vw,3.35rem)] leading-[1.02] font-black tracking-[0.05em] text-[#F5F5F7]">
+            {project.name}
+          </h3>
+          <p
+            className={`text-sm font-medium tracking-[0.1em] ${
+              isRose ? 'text-[#FF2D95]' : 'text-[#3FA7CE]'
+            }`}
+          >
+            {project.subtitle}
+          </p>
+        </div>
+
+        {/* Verified Live Tagline */}
+        <p className="border-l-2 border-white/15 pl-4 text-sm font-medium italic text-[#F5F5F7]/90">
+          “{project.tagline}”
+        </p>
+
+        {/* Description & Real Workflow Architecture */}
+        <div className="space-y-3.5 text-sm leading-[1.78] text-[#C8C8D2] sm:text-base">
+          <p>{project.description}</p>
+          <p className="text-sm text-[#8E8E98]">{project.architectureNote}</p>
+        </div>
+
+        {/* Verified Feature Highlights */}
+        <ul className="space-y-2.5 border-t border-white/[0.08] pt-5">
+          {project.highlights.map((item) => (
+            <li key={item} className="flex items-start gap-3 text-sm text-[#F5F5F7]/90">
+              <span
+                aria-hidden="true"
+                className={`mt-2 h-[2px] w-4 shrink-0 ${
+                  isRose ? 'bg-[#FF2D95]' : 'bg-[#007BA7]'
+                }`}
+              />
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+
+        {/* Verified Stack Line — Unboxed editorial typography, zero pills */}
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 border-t border-white/[0.08] pt-5 font-mono text-xs text-[#8E8E98]">
+          {project.verifiedTechnologies.map((tech, idx) => (
+            <React.Fragment key={tech}>
+              <span className="text-[#C8C8D2]">{tech}</span>
+              {idx < project.verifiedTechnologies.length - 1 && (
+                <span aria-hidden="true" className="text-white/25">
+                  ·
+                </span>
+              )}
+            </React.Fragment>
+          ))}
+        </div>
+
+        {/* Primary Live Website Launch CTA */}
+        <div className="flex flex-wrap items-center gap-4 pt-2">
+          <a
+            href={project.liveUrl}
+            target="_blank"
+            rel="noreferrer noopener"
+            className={`group inline-flex min-h-[50px] items-center gap-3 rounded-full px-7 py-3 text-xs font-semibold tracking-[0.2em] whitespace-nowrap shrink-0 text-white transition-all duration-200 ${
+              isRose
+                ? 'bg-gradient-to-r from-[#FF2D95] to-[#007BA7] shadow-[0_0_28px_rgba(255,45,149,0.28)] hover:shadow-[0_0_36px_rgba(255,45,149,0.45)]'
+                : 'bg-gradient-to-r from-[#007BA7] to-[#2396C4] shadow-[0_0_28px_rgba(0,123,167,0.3)] hover:shadow-[0_0_36px_rgba(0,123,167,0.48)]'
+            }`}
+          >
+            <span>{project.ctaLabel}</span>
+            <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </a>
+        </div>
+      </div>
+    </article>
+  );
+}
 
 export function ProjectsSection() {
-  const [selectedCategory, setSelectedCategory] = useState<ProjectCategoryFilter>('All');
-  const [activeProject, setActiveProject] = useState<ProjectItem | null>(null);
-
-  const visibleProjects = filterProjectsByCategory(
-    PORTFOLIO_CONFIG.projects,
-    selectedCategory,
-  );
+  const { projectsSection, projects } = PORTFOLIO_CONFIG;
+  const [inspectState, setInspectState] = useState<{
+    project: RealProjectShowcase;
+    device: 'desktop' | 'mobile';
+  } | null>(null);
 
   useEffect(() => {
-    if (!activeProject) return;
+    if (!inspectState) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setActiveProject(null);
+      if (e.key === 'Escape') setInspectState(null);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeProject]);
+  }, [inspectState]);
 
   return (
     <section
       id="projects"
       aria-labelledby="projects-heading"
-      className="relative w-full bg-[#0A0A0A] py-24 sm:py-32"
+      className="relative w-full scroll-mt-20 bg-[#0A0A0A] py-24 sm:py-32"
     >
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
-        {/* Section Header + Interactive Filter Controls */}
-        <div className="mb-14 flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
-          <div className="max-w-2xl space-y-4">
-            <p className="text-xs font-medium tracking-[0.28em] text-[#FF2D95]">
-              02. Curated Gallery
-            </p>
-            <h2
-              id="projects-heading"
-              className="font-display text-[clamp(2rem,4.2vw,3.5rem)] leading-[1.06] font-bold tracking-[0.04em] text-[#F5F5F7]"
-            >
-              {PORTFOLIO_CONFIG.projectsSection.heading}
-            </h2>
-            <p className="text-sm leading-relaxed text-[#8E8E98] sm:text-base">
-              {PORTFOLIO_CONFIG.projectsSection.lead}
-            </p>
-          </div>
-
-          {/* Functional Segmented Filter Controls */}
-          <div
-            role="group"
-            aria-label="Filter projects by category"
-            className="flex flex-wrap items-center gap-1.5 rounded-xl border border-white/[0.08] bg-[#111114] p-1.5"
+        {/* Section Editorial Header */}
+        <div className="mb-12 max-w-3xl space-y-4 sm:mb-16">
+          <p className="text-xs font-medium tracking-[0.28em] text-[#007BA7]">
+            {projectsSection.kicker}
+          </p>
+          <h2
+            id="projects-heading"
+            className="font-display text-[clamp(2.1rem,4.5vw,3.75rem)] leading-[1.04] font-bold tracking-[0.04em] text-[#F5F5F7]"
           >
-            {CATEGORIES.map((category) => {
-              const isActive = selectedCategory === category;
-              return (
-                <button
-                  key={category}
-                  type="button"
-                  onClick={() => setSelectedCategory(category)}
-                  aria-pressed={isActive}
-                  className={`min-h-[40px] rounded-lg px-4 py-2 text-xs font-medium tracking-[0.12em] whitespace-nowrap transition-colors duration-200 ${
-                    isActive
-                      ? 'bg-[#007BA7] text-white'
-                      : 'text-[#8E8E98] hover:text-[#F5F5F7]'
-                  }`}
-                >
-                  {category === 'All' ? 'All Projects' : category}
-                </button>
-              );
-            })}
-          </div>
+            {projectsSection.heading}
+          </h2>
+          <p className="max-w-2xl text-sm leading-relaxed text-[#8E8E98] sm:text-base">
+            {projectsSection.lead}
+          </p>
         </div>
 
-        {/* Project Gallery Grid */}
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:gap-10">
-          {visibleProjects.map((project, idx) => (
-            <motion.article
+        {/* EXACTLY TWO DEDICATED FULL-WIDTH CINEMATIC PRODUCT SHOWCASES */}
+        <div>
+          {projects.map((project, idx) => (
+            <ProjectShowcaseStage
               key={project.id}
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
-              transition={{ duration: 0.65, delay: idx * 0.08, ease: [0.16, 1, 0.3, 1] }}
-              className="liquid-glass-interactive group flex flex-col overflow-hidden rounded-2xl"
-            >
-              {/* Preview Image with Smooth Hover Zoom & Subtle Iridescent Sheen */}
-              <button
-                type="button"
-                onClick={() => setActiveProject(project)}
-                aria-label={`Inspect details for ${project.title}`}
-                className="relative aspect-[4/3] w-full overflow-hidden bg-[#111114] text-left focus-visible:outline-none"
-              >
-                <ResilientImage
-                  src={project.image}
-                  alt={project.imageAlt}
-                  fallbackTitle={project.title}
-                  loading="lazy"
-                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0A0A0A]/85 via-[#0A0A0A]/15 to-transparent opacity-80 transition-opacity duration-300 group-hover:opacity-65"
-                />
-                {/* Controlled cerulean-to-rose edge highlight on hover */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute right-0 bottom-0 left-0 h-[2px] origin-left scale-x-0 bg-gradient-to-r from-[#007BA7] to-[#FF2D95] transition-transform duration-300 ease-out group-hover:scale-x-100"
-                />
-              </button>
-
-              {/* Card Body — Clean Unboxed Metadata (Zero Pills) */}
-              <div className="flex flex-1 flex-col justify-between space-y-6 p-6 sm:p-8">
-                <div className="space-y-3">
-                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#8E8E98]">
-                    <span className="font-mono tabular-nums text-[#007BA7]">
-                      {project.index}
-                    </span>
-                    <span aria-hidden="true">·</span>
-                    <span>{project.category}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{project.technologies.join(' / ')}</span>
-                  </div>
-
-                  <h3 className="chromatic-hover font-display text-lg font-bold tracking-[0.04em] text-[#F5F5F7] sm:text-xl">
-                    <button
-                      type="button"
-                      onClick={() => setActiveProject(project)}
-                      className="text-left transition-colors hover:text-white"
-                    >
-                      {project.title}
-                    </button>
-                  </h3>
-
-                  <p className="text-sm leading-[1.7] text-[#B0B0BA]">
-                    {project.summary}
-                  </p>
-                </div>
-
-                {/* Working Card Actions */}
-                <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/[0.08] pt-5">
-                  <button
-                    type="button"
-                    onClick={() => setActiveProject(project)}
-                    className="inline-flex min-h-[40px] items-center gap-2 text-xs font-semibold tracking-[0.16em] whitespace-nowrap text-[#F5F5F7] transition-colors hover:text-[#007BA7]"
-                  >
-                    <span>View Case Study</span>
-                    <ArrowUpRight className="h-4 w-4" />
-                  </button>
-
-                  <div className="flex items-center gap-5">
-                    <a
-                      href={project.liveUrl}
-                      target={project.liveUrl.startsWith('http') ? '_blank' : undefined}
-                      rel={project.liveUrl.startsWith('http') ? 'noreferrer noopener' : undefined}
-                      className="inline-flex min-h-[40px] items-center gap-1.5 text-xs font-medium tracking-[0.12em] whitespace-nowrap text-[#8E8E98] transition-colors hover:text-[#007BA7]"
-                    >
-                      <ExternalLink className="h-3.5 w-3.5" />
-                      <span>Live Site</span>
-                    </a>
-                    <a
-                      href={project.sourceUrl}
-                      target="_blank"
-                      rel="noreferrer noopener"
-                      className="inline-flex min-h-[40px] items-center gap-1.5 text-xs font-medium tracking-[0.12em] whitespace-nowrap text-[#8E8E98] transition-colors hover:text-[#FF2D95]"
-                    >
-                      <Code2 className="h-3.5 w-3.5" />
-                      <span>Source</span>
-                    </a>
-                  </div>
-                </div>
-              </div>
-            </motion.article>
+              project={project}
+              reversed={idx % 2 === 1}
+              onInspect={(targetProject, initialDevice) =>
+                setInspectState({ project: targetProject, device: initialDevice })
+              }
+            />
           ))}
         </div>
       </div>
 
-      {/* Fullscreen Project Detail Lightbox Modal */}
-      {activeProject && (
+      {/* Fullscreen Live Capture Inspector Lightbox */}
+      {inspectState && (
         <div
           role="dialog"
           aria-modal="true"
-          aria-labelledby="project-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 sm:p-8"
-          onClick={() => setActiveProject(null)}
+          aria-labelledby="project-inspect-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-8"
         >
           <div
-            onClick={(e) => e.stopPropagation()}
-            className="liquid-glass relative max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl"
-          >
-            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-white/10 bg-[#0F0F13]/95 px-6 py-4">
-              <div className="flex items-center gap-2.5 text-xs text-[#8E8E98]">
-                <span className="font-mono tabular-nums text-[#007BA7]">
-                  {activeProject.index}
-                </span>
-                <span aria-hidden="true">·</span>
-                <span>{activeProject.category}</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setActiveProject(null)}
-                aria-label="Close project details"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-[#141418] text-[#F5F5F7] transition-colors hover:border-[#FF2D95] hover:text-[#FF2D95]"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
+            aria-hidden="true"
+            onClick={() => setInspectState(null)}
+            className="absolute inset-0 bg-black/88"
+          />
 
-            <div className="aspect-[16/9] w-full overflow-hidden bg-[#0A0A0A]">
-              <ResilientImage
-                src={activeProject.image}
-                alt={activeProject.imageAlt}
-                fallbackTitle={activeProject.title}
-                className="h-full w-full object-cover"
-              />
-            </div>
-
-            <div className="space-y-6 p-6 sm:p-8">
-              <h3
-                id="project-modal-title"
-                className="font-display text-2xl font-bold tracking-[0.04em] text-[#F5F5F7] sm:text-3xl"
-              >
-                {activeProject.title}
-              </h3>
-
-              <p className="text-sm leading-[1.75] text-[#C8C8D2] sm:text-base">
-                {activeProject.summary}
-              </p>
-
-              <p className="text-sm leading-[1.75] text-[#8E8E98]">
-                {activeProject.details}
-              </p>
-
-              <div className="border-t border-white/10 pt-5">
-                <p className="text-xs font-medium tracking-[0.2em] text-[#8E8E98]">
-                  Technologies
-                </p>
-                <p className="mt-2 text-sm text-[#F5F5F7]">
-                  {activeProject.technologies.join('  ·  ')}
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-4 border-t border-white/10 pt-6">
-                <a
-                  href={activeProject.liveUrl}
-                  onClick={() => {
-                    if (activeProject.liveUrl.startsWith('#')) {
-                      setActiveProject(null);
-                    }
-                  }}
-                  target={activeProject.liveUrl.startsWith('http') ? '_blank' : undefined}
-                  rel={activeProject.liveUrl.startsWith('http') ? 'noreferrer noopener' : undefined}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#007BA7] px-5 py-2.5 text-xs font-semibold tracking-[0.16em] whitespace-nowrap text-white transition-colors hover:bg-[#008EC0]"
+          <div className="liquid-glass relative z-10 flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 px-6 py-4">
+              <div className="space-y-0.5">
+                <h3
+                  id="project-inspect-title"
+                  className="font-display text-base font-bold tracking-[0.08em] text-[#F5F5F7] sm:text-lg"
                 >
-                  <ExternalLink className="h-4 w-4" />
-                  <span>Open Live Website</span>
-                </a>
+                  {inspectState.project.name}
+                </h3>
+                <p className="font-mono text-xs text-[#8E8E98]">
+                  {inspectState.project.domainLabel}
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setInspectState((prev) =>
+                      prev ? { ...prev, device: 'desktop' } : null,
+                    )
+                  }
+                  aria-pressed={inspectState.device === 'desktop'}
+                  className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3.5 text-xs font-medium whitespace-nowrap transition-colors ${
+                    inspectState.device === 'desktop'
+                      ? 'bg-[#007BA7] text-white'
+                      : 'border border-white/10 bg-[#111114] text-[#8E8E98] hover:text-white'
+                  }`}
+                >
+                  <Monitor className="h-3.5 w-3.5" />
+                  <span>Desktop</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setInspectState((prev) =>
+                      prev ? { ...prev, device: 'mobile' } : null,
+                    )
+                  }
+                  aria-pressed={inspectState.device === 'mobile'}
+                  className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3.5 text-xs font-medium whitespace-nowrap transition-colors ${
+                    inspectState.device === 'mobile'
+                      ? 'bg-[#FF2D95] text-white'
+                      : 'border border-white/10 bg-[#111114] text-[#8E8E98] hover:text-white'
+                  }`}
+                >
+                  <Smartphone className="h-3.5 w-3.5" />
+                  <span>Mobile</span>
+                </button>
                 <a
-                  href={activeProject.sourceUrl}
+                  href={inspectState.project.liveUrl}
                   target="_blank"
                   rel="noreferrer noopener"
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-white/15 bg-[#141418] px-5 py-2.5 text-xs font-semibold tracking-[0.16em] whitespace-nowrap text-[#F5F5F7] transition-colors hover:border-[#FF2D95] hover:text-[#FF2D95]"
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#007BA7]/60 bg-[#111114] px-3.5 text-xs font-semibold tracking-[0.12em] whitespace-nowrap text-[#F5F5F7] transition-colors hover:border-[#007BA7]"
                 >
-                  <Code2 className="h-4 w-4" />
-                  <span>View GitHub Source</span>
+                  <span>Visit Live</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
                 </a>
+                <button
+                  type="button"
+                  onClick={() => setInspectState(null)}
+                  aria-label="Close preview inspector"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-white/12 bg-[#111114] text-[#F5F5F7] transition-colors hover:border-[#FF2D95]"
+                >
+                  <X className="h-4 w-4" />
+                </button>
               </div>
+            </div>
+
+            <div className="flex flex-1 items-center justify-center overflow-auto bg-[#070709] p-6 sm:p-8">
+              {inspectState.device === 'desktop' ? (
+                <ResilientImage
+                  src={inspectState.project.desktopImage}
+                  alt={inspectState.project.desktopImageAlt}
+                  fallbackTitle={`${inspectState.project.name} Desktop`}
+                  className="max-h-[72vh] w-full rounded-xl border border-white/10 object-contain"
+                />
+              ) : (
+                <ResilientImage
+                  src={inspectState.project.mobileImage}
+                  alt={inspectState.project.mobileImageAlt}
+                  fallbackTitle={`${inspectState.project.name} Mobile`}
+                  className="max-h-[72vh] w-auto rounded-2xl border border-white/15 object-contain"
+                />
+              )}
             </div>
           </div>
         </div>

@@ -1,6 +1,6 @@
-import type { ProjectItem } from '../data/portfolioData';
+import type { RealProjectShowcase } from '../data/portfolioData';
 
-export type ProjectCategoryFilter = 'All' | ProjectItem['category'];
+export type DeviceShowcaseView = 'split' | 'desktop' | 'mobile';
 
 export interface ContactFormValues {
   name: string;
@@ -16,14 +16,11 @@ export interface ContactValidationResult {
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-export function filterProjectsByCategory(
-  projects: readonly ProjectItem[],
-  category: ProjectCategoryFilter,
-): ProjectItem[] {
-  if (category === 'All') {
-    return [...projects];
-  }
-  return projects.filter((project) => project.category === category);
+export function findProjectById(
+  projects: readonly RealProjectShowcase[],
+  id: RealProjectShowcase['id'],
+): RealProjectShowcase | undefined {
+  return projects.find((project) => project.id === id);
 }
 
 export function validateContactForm(values: ContactFormValues): ContactValidationResult {

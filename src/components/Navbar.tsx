@@ -138,10 +138,12 @@ export function Navbar({ activeSection }: NavbarProps) {
                 { label: 'HOME', href: '#home', index: '01' },
                 { label: 'SHOWCASE', href: '#experience', index: '02' },
                 { label: 'ABOUT', href: '#about', index: '03' },
-                { label: 'PROJECTS', href: '#projects', index: '04' },
-                { label: 'SKILLS', href: '#skills', index: '05' },
-                { label: 'JOURNEY', href: '#journey', index: '06' },
-                { label: 'CONTACT', href: '#contact', index: '07' },
+                { label: 'PROGRESS', href: '#progress', index: '04' },
+                { label: 'PROJECTS', href: '#projects', index: '05' },
+                { label: 'SKILLS', href: '#skills', index: '06' },
+                { label: 'JOURNEY', href: '#journey', index: '07' },
+                { label: 'PHILOSOPHY', href: '#philosophy', index: '08' },
+                { label: 'CONTACT', href: '#contact', index: '09' },
               ].map((item) => {
                 const isActive = activeSection === item.href.replace('#', '');
                 return (

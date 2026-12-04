@@ -3,21 +3,20 @@ import assert from 'node:assert/strict';
 import { PORTFOLIO_CONFIG } from '../data/portfolioData';
 import {
   buildMailtoHref,
-  filterProjectsByCategory,
+  findProjectById,
   validateContactForm,
 } from './portfolioHelpers';
 
-test('filterProjectsByCategory returns all or category-matched projects', () => {
-  const all = filterProjectsByCategory(PORTFOLIO_CONFIG.projects, 'All');
-  assert.equal(all.length, PORTFOLIO_CONFIG.projects.length);
+test('portfolio ships strictly the two verified live projects (FlexaFit and Morning Miles)', () => {
+  assert.equal(PORTFOLIO_CONFIG.projects.length, 2);
 
-  const interactive = filterProjectsByCategory(PORTFOLIO_CONFIG.projects, 'Interactive');
-  assert.ok(interactive.length >= 1);
-  assert.ok(interactive.every((p) => p.category === 'Interactive'));
+  const flexafit = findProjectById(PORTFOLIO_CONFIG.projects, 'flexafit');
+  assert.ok(flexafit);
+  assert.equal(flexafit.liveUrl, 'https://flexafit.in');
 
-  const visual = filterProjectsByCategory(PORTFOLIO_CONFIG.projects, 'Visual Systems');
-  assert.equal(visual.length, 1);
-  assert.equal(visual[0].id, 'chrome-motion-lab');
+  const morningMiles = findProjectById(PORTFOLIO_CONFIG.projects, 'morning-miles');
+  assert.ok(morningMiles);
+  assert.equal(morningMiles.liveUrl, 'https://morning-miles.vercel.app/');
 });
 
 test('validateContactForm rejects empty or malformed submissions with clear errors', () => {

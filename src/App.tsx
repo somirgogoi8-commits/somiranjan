@@ -3,9 +3,11 @@ import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { CinematicScrollSection } from './components/CinematicScrollSection';
 import { AboutSection } from './components/AboutSection';
+import { ProgressSection } from './components/ProgressSection';
 import { ProjectsSection } from './components/ProjectsSection';
 import { SkillsSection } from './components/SkillsSection';
 import { JourneySection } from './components/JourneySection';
+import { PhilosophySection } from './components/PhilosophySection';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
 import {
@@ -18,9 +20,11 @@ const TRACKED_SECTIONS = [
   'home',
   'experience',
   'about',
+  'progress',
   'projects',
   'skills',
   'journey',
+  'philosophy',
   'contact',
 ] as const;
 
@@ -75,11 +79,15 @@ export default function App() {
         <LiquidSectionTransition flip />
         <AboutSection />
         <LiquidSectionTransition />
-        <ProjectsSection />
+        <ProgressSection />
         <LiquidSectionTransition flip />
-        <SkillsSection />
+        <ProjectsSection />
         <LiquidSectionTransition />
+        <SkillsSection />
+        <LiquidSectionTransition flip />
         <JourneySection />
+        <LiquidSectionTransition />
+        <PhilosophySection />
         <LiquidSectionTransition flip />
         <ContactSection />
       </main>

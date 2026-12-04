@@ -10,36 +10,50 @@ export interface CinematicMilestone {
   accent: 'cerulean' | 'rose' | 'dual';
 }
 
-export interface ProjectItem {
-  id: string;
+export interface RealProjectShowcase {
+  id: 'flexafit' | 'morning-miles';
   index: string;
-  title: string;
-  category: 'Interactive' | 'Architecture' | 'Visual Systems';
-  summary: string;
-  details: string;
-  technologies: string[];
-  image: string;
-  imageAlt: string;
+  name: string;
+  subtitle: string;
+  domainLabel: string;
   liveUrl: string;
-  sourceUrl: string;
-  isPlaceholderLinks: boolean;
+  ctaLabel: string;
+  locationNote: string;
+  tagline: string;
+  description: string;
+  architectureNote: string;
+  highlights: string[];
+  verifiedTechnologies: string[];
+  desktopImage: string;
+  desktopImageAlt: string;
+  mobileImage: string;
+  mobileImageAlt: string;
+  accentTone: 'cerulean' | 'rose';
+}
+
+export interface ProgressStatItem {
+  id: string;
+  value: string;
+  label: string;
+  detail: string;
 }
 
 export interface SkillItem {
   id: string;
   name: string;
-  domain: 'Core Web' | 'Frontend Frameworks' | 'Architecture & Motion';
+  domain: 'Core Web' | 'Frontend & Frameworks' | 'Motion, 3D & Cloud';
   focus: string;
   application: string;
+  depthFactor: number;
+  driftPhase: number;
 }
 
 export interface JourneyMilestone {
   id: string;
-  phase: string;
+  chapter: string;
   title: string;
   category: string;
   description: string;
-  editableNote: string;
 }
 
 export interface SocialLinkItem {
@@ -47,39 +61,40 @@ export interface SocialLinkItem {
   label: string;
   handle: string;
   href: string;
+  verified?: boolean;
 }
 
 /**
- * SOMIR Portfolio Editable Configuration
- * Update any text, links, projects, technologies, or media URLs below
- * to personalize the portfolio without modifying layout components.
+ * SOMIR Portfolio — Single Centralized Editable Configuration
+ * Personalize copy, stack, milestones, or contact details below without modifying layout components.
  */
 export const PORTFOLIO_CONFIG = {
   brand: {
     name: 'SOMIR',
-    title: 'WEB DEVELOPER',
-    eyebrow: 'A CALMER TOMORROW.',
+    fullName: 'Somiranjan Gogoi',
+    identityLine: 'WEB DEVELOPER · CREATIVE TECHNOLOGIST · ASPIRING ENTREPRENEUR',
+    heroHeadlineTop: 'BUILDING IDEAS.',
+    heroHeadlineBottom: 'CREATING EXPERIENCES.',
+    heroDescription:
+      'I explore the intersection of technology, creativity and entrepreneurship to transform ambitious ideas into meaningful digital experiences.',
+    primaryCtaLabel: 'EXPLORE MY WORLD',
+    secondaryCtaLabel: 'SCROLL TO DISCOVER',
     tagline: 'WHERE CODE MEETS CREATIVITY.',
-    ctaLabel: 'EXPLORE THE FUTURE',
     copyrightHolder: 'SOMIR',
     copyrightYear: '2026',
   },
 
   media: {
-    heroPortrait: '/src/assets/images/hero_somir_portrait_1796406345217.jpg',
-    heroPortraitAlt:
-      'Photorealistic futuristic studio side-profile portrait illuminated by cerulean blue and neon rose rim lighting with subtle translucent liquid-chrome contour details along the jawline',
-    aboutSculpture: '/src/assets/images/about_chrome_sculpture_1796406351793.jpg',
-    aboutSculptureAlt:
-      'Sculptural liquid chrome and dark smoked glass kinetic form over an obsidian pedestal lit in cerulean blue and neon rose',
-    /**
-     * Optional scroll-scrubbed video source.
-     * When set to a valid MP4/WebM URL, the Cinematic Scroll Showcase scrubs video.currentTime
-     * directly with scroll progress. When null, the real-time Three.js WebGL liquid-chrome
-     * architectural monolith drives the same scroll-controlled timeline.
-     */
+    heroWorkspace: '/assets/hero/somir-tuf-workspace.jpg',
+    heroWorkspaceAlt:
+      'SOMIR working confidently on his matte black ASUS TUF Gaming F17 laptop inside a dark obsidian studio lit with cyan-blue key light and subtle neon-rose rim highlights',
+    personalPortrait:
+      '/assets/aistudio/WhatsApp_Image_2025-03-30_at_17.13.30_b92edc52_a1332db9.jpg',
+    personalPortraitAlt: 'Personal portrait photograph of SOMIR',
+    asusTufReference:
+      '/assets/aistudio/3VT8MXKh0H_a6A12lCmAir54lgSZS29PGyQuW6rWVkJAiUWlATnIpN-J6RREBJYE7Nc2tZvvWIyRXMehf_N_iqhO_QFb7JczusPHt0RMWq-qdbaxx4QGEZ9ws1pKsK-iXZ9lyHDARO8cx5ua_8clnFosyQboBJs93fMWZGGGgi0yx1t9M6sqw9XF-OgyXqiS_fae3169d.jpg',
     cinematicVideoUrl: null as string | null,
-    cinematicPosterImage: '/src/assets/images/project_liquid_chrome_1796406346529.jpg',
+    cinematicPosterImage: '/assets/live/flexafit-desktop.png',
   },
 
   navigation: [
@@ -90,21 +105,26 @@ export const PORTFOLIO_CONFIG = {
     { label: 'CONTACT', href: '#contact' },
   ],
 
-  /**
-   * Non-uniform milestone boundaries synchronized to specific visual transformation events
-   * in the scroll-controlled 3D liquid-chrome monolith (or supplied video timeline).
-   */
+  footerNavigation: [
+    { label: 'Home', href: '#home' },
+    { label: 'About', href: '#about' },
+    { label: 'Projects', href: '#projects' },
+    { label: 'Skills', href: '#skills' },
+    { label: 'Journey', href: '#journey' },
+    { label: 'Contact', href: '#contact' },
+  ],
+
   cinematicMilestones: [
     {
       id: 'material-awakening',
       index: '01',
       start: 0.0,
       end: 0.24,
-      kicker: 'Phase One · Surface Tension',
-      heading: 'Precision Engineered Form',
+      kicker: 'Phase One · Technology',
+      heading: 'Engineering With Intent',
       description:
-        'Every interface begins with disciplined structure. Clean geometry, measured typographic rhythm, and purposeful spatial balance establish calm clarity before motion ever begins.',
-      focusNote: 'Monolith Lock & Cerulean Key Illumination',
+        'Every digital experience begins with resilient structure—clean semantics, disciplined typography, and responsive architecture built to perform across every screen.',
+      focusNote: 'Monolith Lock & Cyan-Blue Studio Key',
       accent: 'cerulean',
     },
     {
@@ -112,11 +132,11 @@ export const PORTFOLIO_CONFIG = {
       index: '02',
       start: 0.24,
       end: 0.56,
-      kicker: 'Phase Two · Fluid Refraction',
-      heading: 'Where Code Flows Like Light',
+      kicker: 'Phase Two · Creativity',
+      heading: 'Visual Storytelling In Motion',
       description:
-        'Scroll-driven shaders and spring physics transform static layouts into tactile surfaces—responding naturally to every gesture, forward or reverse, without sacrificing legibility.',
-      focusNote: 'Liquid Chrome Shell Expansion & Harmonic Wave Field',
+        'Scroll-synchronized choreography, depth parallax, and organic transitions turn functional web products into memorable interactive journeys.',
+      focusNote: 'Fluid Chrome Expansion & Harmonic Wave Field',
       accent: 'dual',
     },
     {
@@ -124,11 +144,11 @@ export const PORTFOLIO_CONFIG = {
       index: '03',
       start: 0.56,
       end: 0.81,
-      kicker: 'Phase Three · Modular Depth',
-      heading: 'Crafted From Core To Surface',
+      kicker: 'Phase Three · Entrepreneurship',
+      heading: 'Ideas Built For Real People',
       description:
-        'Beneath the visual atmosphere lies maintainable TypeScript architecture, reusable systems, and GPU-aware rendering pipelines built to perform effortlessly across screens.',
-      focusNote: 'Layered Core Separation & Neon Rose Rim Convergence',
+        'From studio fitness ecosystems to live city-wide event registration platforms, technology matters most when it solves real problems for real communities.',
+      focusNote: 'Modular Shell Separation & Neon Rose Rim Convergence',
       accent: 'rose',
     },
     {
@@ -136,124 +156,151 @@ export const PORTFOLIO_CONFIG = {
       index: '04',
       start: 0.81,
       end: 1.0,
-      kicker: 'Phase Four · Digital Presence',
-      heading: 'Built For Memorable Impact',
+      kicker: 'Phase Four · Digital World',
+      heading: 'Built To Be Remembered',
       description:
-        'Technology feels timeless when it recedes into pure experience. Each interaction is tuned to leave a lasting impression grounded in craft, restraint, and originality.',
-      focusNote: 'Unified Resonance & Full Dual-Spectrum Alignment',
+        'Technology, creativity, and ambition converge into focused digital products designed to feel distinct, effortless, and enduring.',
+      focusNote: 'Unified Dual-Spectrum Alignment',
       accent: 'dual',
     },
   ] as CinematicMilestone[],
 
   about: {
-    heading: 'BEYOND THE CODE.',
+    heading: 'BEYOND THE SCREEN.',
     subtitle: 'I BUILD DIGITAL EXPERIENCES.',
-    intro:
-      'I am SOMIR, a web developer focused on crafting refined, responsive, and visually memorable websites. This space introduces my creative direction and engineering approach—replace this placeholder biography with your own personal story, background, and voice.',
-    philosophyTitle: 'Developer Philosophy',
-    philosophyBody:
-      'Great web experiences balance visual restraint with technical precision. Clean architecture, accessible interfaces, and smooth motion should work together quietly so the story always leads.',
-    approachTitle: 'Creative Approach',
-    approachBody:
-      'From initial layout grids to interactive shaders and subtle micro-interactions, I treat every screen as an editorial composition designed to feel fast, tactile, and cohesive on desktop and mobile alike.',
-    editablePillars: [
+    introPrimary:
+      'I am SOMIR, a web developer interested in technology, creativity and entrepreneurship.',
+    introSecondary:
+      'I enjoy transforming ideas into digital products, exploring new technologies and building experiences that combine functionality with visual storytelling.',
+    philosophyLabel: 'Personal Philosophy',
+    philosophyQuote:
+      'I believe technology should be more than just code. It should transform ideas into experiences that solve meaningful problems.',
+    pillars: [
       {
         index: '01',
-        title: 'Editorial Clarity',
-        detail: 'Intentional hierarchy, breathable negative space, and crisp typography.',
+        title: 'Technology',
+        detail: 'Writing clean, modern web code with attention to speed and responsiveness.',
       },
       {
         index: '02',
-        title: 'Fluid Motion',
-        detail: 'Scroll-synchronized storytelling and organic transitions built with restraint.',
+        title: 'Creativity',
+        detail: 'Blending editorial typography, cinematic lighting, and interactive motion.',
       },
       {
         index: '03',
-        title: 'Maintainable Systems',
-        detail: 'Modular components and clean codebases prepared to grow with real needs.',
+        title: 'Entrepreneurship',
+        detail: 'Turning ambitious concepts into live products used by real communities.',
       },
     ],
   },
 
-  projectsSection: {
-    heading: 'SELECTED WORK.',
-    lead: 'Editable project showcase slots prepared for your real builds, live deployments, and source repositories.',
+  progressSection: {
+    kicker: '02. My Progress',
+    heading: 'MEASURED BY WHAT IS BUILT.',
+    statement:
+      'Every number here reflects real, verifiable milestones in my journey—shipping live platforms, expanding my technical toolkit, and continuously pushing toward the next bold idea.',
+    stats: [
+      {
+        id: 'shipped-platforms',
+        value: '02',
+        label: 'Live Platforms Shipped',
+        detail: 'FlexaFit Studios and Morning Miles Club deployed in production.',
+      },
+      {
+        id: 'technologies-explored',
+        value: '10',
+        label: 'Core Technologies Explored',
+        detail: 'Spanning modern frontend, interactive motion, 3D graphics, and cloud tools.',
+      },
+      {
+        id: 'journey-chapters',
+        value: '04',
+        label: 'Active Journey Chapters',
+        detail: 'From first lines of code to shipping community-facing web platforms.',
+      },
+      {
+        id: 'next-experiments',
+        value: '∞',
+        label: 'Ideas In Exploration',
+        detail: 'Editable milestone slot — continuously experimenting with new creative tech.',
+      },
+    ] as ProgressStatItem[],
   },
 
+  projectsSection: {
+    kicker: '03. Featured Work',
+    heading: 'TWO REAL PLATFORMS.',
+    lead: 'Two live, production-deployed digital experiences built for real communities—presented across desktop and mobile.',
+  },
+
+  /**
+   * EXACTLY TWO REAL VERIFIED PROJECTS — inspected directly from live URLs.
+   */
   projects: [
     {
-      id: 'obsidian-commerce',
+      id: 'flexafit',
       index: '01',
-      title: 'Project Showcase 01 — Spatial Product Platform',
-      category: 'Interactive',
-      summary:
-        'Editable concept slot for a flagship web application featuring immersive product presentation and fluid page choreography.',
-      details:
-        'Use this space to document your problem statement, technical architecture, visual direction, and key engineering takeaways once you add your real project.',
-      technologies: ['React', 'TypeScript', 'Tailwind CSS', 'GSAP'],
-      image: '/src/assets/images/project_spatial_commerce_1796406346295.jpg',
-      imageAlt:
-        'Obsidian glass architectural display monolith resting above reflective liquid chrome with cerulean blue and neon rose edge lighting',
-      liveUrl: '#contact',
-      sourceUrl: 'https://github.com/',
-      isPlaceholderLinks: true,
+      name: 'FLEXAFIT',
+      subtitle: 'Flexa Fit Studios · Digital Fitness Platform',
+      domainLabel: 'flexafit.in',
+      liveUrl: 'https://flexafit.in',
+      ctaLabel: 'EXPLORE FLEXAFIT',
+      locationNote: 'Golaghat, Assam',
+      tagline: 'Train Stronger. Fuel Smarter. Live Better.',
+      description:
+        'The official digital platform for Flexa Fit Studio in Golaghat—uniting strength and conditioning gym training, Yoga, Dance, and Zumba divisions under one structured web experience.',
+      architectureNote:
+        'Built around real daily member workflows: dedicated trainer pages with in-browser workout PDF booklets, an interactive Diet Creator, live morning and evening floor batch schedules, transparent Adults and Students pricing, monthly Member & Trainer of the Month awards, and a Studio Wall of Honor.',
+      highlights: [
+        'Three Coaching Divisions (Gym, Yoga, Dance & Zumba)',
+        'In-Browser Trainer Workout PDFs & Diet Creator',
+        'Daily Batch Schedules & Transparent Price List',
+        'Monthly Awards Spotlight & Wall of Honor',
+      ],
+      verifiedTechnologies: ['Web Application', 'Responsive UI', 'Interactive Directory', 'Custom Domain'],
+      desktopImage: '/assets/live/flexafit-desktop.png',
+      desktopImageAlt:
+        'Live desktop capture of Flexa Fit Studios website at flexafit.in showing hero branding, Member of the Month spotlight, Trainers & PDFs, Diet Creator, and studio timings',
+      mobileImage: '/assets/live/flexafit-mobile.png',
+      mobileImageAlt:
+        'Live mobile capture of Flexa Fit Studios website at flexafit.in showing mobile Trainer of the Month banner, hero typography, and quick division tabs',
+      accentTone: 'cerulean',
     },
     {
-      id: 'chrome-motion-lab',
+      id: 'morning-miles',
       index: '02',
-      title: 'Project Showcase 02 — Liquid Shader Experiment',
-      category: 'Visual Systems',
-      summary:
-        'Editable concept slot for a creative coding study exploring reflective surface physics, custom GLSL shaders, and cursor interaction.',
-      details:
-        'Replace this copy with details about your interactive graphics work, shader techniques, performance optimizations, and browser fallbacks.',
-      technologies: ['Three.js', 'WebGL', 'TypeScript', 'CSS'],
-      image: '/src/assets/images/project_liquid_chrome_1796406346529.jpg',
-      imageAlt:
-        'Macro studio view of an iridescent liquid chrome wave reflecting cerulean blue and neon rose studio softboxes',
-      liveUrl: '#contact',
-      sourceUrl: 'https://github.com/',
-      isPlaceholderLinks: true,
+      name: 'MORNING MILES',
+      subtitle: 'Morning Miles Club · Manhunt Event & Ticketing Platform',
+      domainLabel: 'morning-miles.vercel.app',
+      liveUrl: 'https://morning-miles.vercel.app/',
+      ctaLabel: 'EXPLORE MORNING MILES',
+      locationNote: 'Golaghat, Assam',
+      tagline: 'The City Is Your Playground.',
+      description:
+        'The official event management, direct UPI registration, digital QR ticketing, and private host operations platform for Morning Miles Club’s real-world Manhunt urban chase and evasion event.',
+      architectureNote:
+        'Engineered for high-energy live event onboarding: features a live Early Bird countdown timer (₹69 Early Bird vs ₹99 Normal), streamlined Manhunt 2.0 registration, instant ticket lookup under My Tickets, official SCRAM gameplay rules, First Edition podium highlights, and a dedicated Host Portal.',
+      highlights: [
+        'Manhunt 2.0 Registration & Live Early Bird Countdown',
+        'Direct UPI Registration & Digital QR Ticketing',
+        'Ticket Status Lookup & SCRAM Event Rules',
+        'Private Host Portal & Edition Highlights Gallery',
+      ],
+      verifiedTechnologies: ['React', 'Firebase / Firestore', 'Digital QR Ticketing', 'Vercel'],
+      desktopImage: '/assets/live/morning-miles-desktop.png',
+      desktopImageAlt:
+        'Live desktop capture of Morning Miles Club Manhunt website at morning-miles.vercel.app showing Manhunt 2.0 Early Bird registration offer, live countdown timer, and Register Now actions',
+      mobileImage: '/assets/live/morning-miles-mobile.png',
+      mobileImageAlt:
+        'Live mobile capture of Morning Miles Club Manhunt website at morning-miles.vercel.app showing mobile hero, registration CTA, and Early Bird offer card',
+      accentTone: 'rose',
     },
-    {
-      id: 'monolith-editorial',
-      index: '03',
-      title: 'Project Showcase 03 — Architectural Portfolio System',
-      category: 'Architecture',
-      summary:
-        'Editable concept slot for a responsive editorial platform focused on typography, rapid loading, and structured visual storytelling.',
-      details:
-        'Customize this case study with your own design constraints, responsive breakpoints, accessibility decisions, and deployment workflow.',
-      technologies: ['Next.js', 'React', 'TypeScript', 'Node.js'],
-      image: '/src/assets/images/project_obsidian_architecture_1796406348837.jpg',
-      imageAlt:
-        'Minimalist obsidian glass and brushed titanium architectural pavilion at twilight with cerulean blue and neon rose reflections',
-      liveUrl: '#contact',
-      sourceUrl: 'https://github.com/',
-      isPlaceholderLinks: true,
-    },
-    {
-      id: 'kinetic-audio-interface',
-      index: '04',
-      title: 'Project Showcase 04 — Tactile Interface Study',
-      category: 'Interactive',
-      summary:
-        'Editable concept slot for a precision web interface combining responsive controls, clean state management, and subtle acoustic feedback.',
-      details:
-        'Update this summary with your real feature breakdown, state architecture, and lessons learned while building interactive web software.',
-      technologies: ['JavaScript', 'HTML', 'CSS', 'React'],
-      image: '/src/assets/images/project_optical_synth_1796406350326.jpg',
-      imageAlt:
-        'Precision dark anodized aluminum and translucent optical glass hardware interface lit by cerulean blue and neon rose accents',
-      liveUrl: '#contact',
-      sourceUrl: 'https://github.com/',
-      isPlaceholderLinks: true,
-    },
-  ] as ProjectItem[],
+  ] as RealProjectShowcase[],
 
   skillsSection: {
-    heading: 'MY DIGITAL TOOLKIT.',
-    lead: 'Editable technology catalog ready to reflect your confirmed stack and areas of focus.',
+    kicker: '04. My Technology Stack',
+    heading: 'THE DIGITAL TOOLKIT.',
+    lead: 'Technologies I explore and work with across frontend architecture, interactive motion, 3D visuals, and web deployment. Scroll to feel the stack respond organically.',
   },
 
   skills: [
@@ -262,127 +309,173 @@ export const PORTFOLIO_CONFIG = {
       name: 'HTML',
       domain: 'Core Web',
       focus: 'Semantic Structure & Accessibility',
-      application: 'Accessible document landmarks, clean markup, and standards-compliant foundations.',
+      application: 'Clean document landmarks, SEO metadata, and accessible web foundations.',
+      depthFactor: 1.0,
+      driftPhase: 0.2,
     },
     {
       id: 'css',
       name: 'CSS',
       domain: 'Core Web',
-      focus: 'Modern Layout & Visual Craft',
-      application: 'Fluid responsive grids, custom tokens, SVG filters, and hardware-accelerated transitions.',
+      focus: 'Editorial Layout & Visual Craft',
+      application: 'Responsive grids, atmospheric dark design tokens, and smooth UI choreography.',
+      depthFactor: 1.35,
+      driftPhase: 1.1,
     },
     {
       id: 'javascript',
       name: 'JavaScript',
       domain: 'Core Web',
-      focus: 'Interactive Browser Logic',
-      application: 'Asynchronous workflows, DOM choreography, and responsive client-side interactivity.',
+      focus: 'Interactive Client Engineering',
+      application: 'Event-driven browser logic, live countdowns, and responsive user flows.',
+      depthFactor: 0.85,
+      driftPhase: 2.0,
     },
     {
       id: 'typescript',
       name: 'TypeScript',
-      domain: 'Frontend Frameworks',
-      focus: 'Type-Safe Engineering',
-      application: 'Predictable data contracts, scalable component props, and resilient refactoring.',
+      domain: 'Frontend & Frameworks',
+      focus: 'Type-Safe Architecture',
+      application: 'Predictable data models, maintainable component contracts, and confident scaling.',
+      depthFactor: 1.45,
+      driftPhase: 2.9,
     },
     {
       id: 'react',
       name: 'React',
-      domain: 'Frontend Frameworks',
-      focus: 'Modular Component Interfaces',
-      application: 'Composable UI architecture, custom hooks, and smooth state-driven experiences.',
+      domain: 'Frontend & Frameworks',
+      focus: 'Modular UI Systems',
+      application: 'Composable interfaces powering interactive directories, ticketing views, and portals.',
+      depthFactor: 1.1,
+      driftPhase: 3.7,
     },
     {
       id: 'nextjs',
       name: 'Next.js',
-      domain: 'Frontend Frameworks',
-      focus: 'Full-Stack Web Applications',
-      application: 'Structured routing, optimized asset delivery, and production-ready web foundations.',
+      domain: 'Frontend & Frameworks',
+      focus: 'Modern Web Routing & Delivery',
+      application: 'Structured full-stack frontend architecture and optimized page loading.',
+      depthFactor: 1.5,
+      driftPhase: 4.5,
     },
     {
       id: 'nodejs',
       name: 'Node.js',
-      domain: 'Architecture & Motion',
-      focus: 'Server & Tooling Runtime',
-      application: 'API endpoints, build pipelines, and modern JavaScript backend workflows.',
+      domain: 'Frontend & Frameworks',
+      focus: 'JavaScript Runtime & Tooling',
+      application: 'Build workflows, API experimentation, and modern web development pipelines.',
+      depthFactor: 0.9,
+      driftPhase: 5.3,
     },
     {
-      id: 'motion-webgl',
-      name: 'GSAP & Three.js',
-      domain: 'Architecture & Motion',
-      focus: 'Cinematic Motion & Spatial Web',
-      application: 'Scroll-controlled timelines, interactive shaders, and GPU-conscious 3D scenes.',
+      id: 'gsap',
+      name: 'GSAP',
+      domain: 'Motion, 3D & Cloud',
+      focus: 'Cinematic Scroll Choreography',
+      application: 'ScrollTrigger timelines, pinned visual stories, and velocity-reactive motion.',
+      depthFactor: 1.6,
+      driftPhase: 0.7,
+    },
+    {
+      id: 'threejs',
+      name: 'Three.js',
+      domain: 'Motion, 3D & Cloud',
+      focus: 'Spatial Web & WebGL Shaders',
+      application: 'Real-time 3D reflections, procedural surfaces, and interactive WebGL depth.',
+      depthFactor: 1.2,
+      driftPhase: 1.8,
+    },
+    {
+      id: 'firebase',
+      name: 'Firebase',
+      domain: 'Motion, 3D & Cloud',
+      focus: 'Cloud Data & Live App Operations',
+      application: 'Real-time Firestore workflows and backend services supporting live event apps.',
+      depthFactor: 1.4,
+      driftPhase: 3.2,
     },
   ] as SkillItem[],
 
   journeySection: {
-    heading: 'MY JOURNEY.',
-    lead: 'Editable timeline placeholders for your learning milestones, key builds, and personal growth.',
+    kicker: '05. My Journey',
+    heading: 'THE JOURNEY SO FAR.',
+    lead: 'Editable milestones tracing my path across code, visual storytelling, and building real digital products.',
   },
 
   journey: [
     {
-      id: 'journey-01',
-      phase: 'Chapter 01',
-      title: 'Web Foundations & Visual Craft',
-      category: 'Learning Milestone',
+      id: 'chapter-01',
+      chapter: 'CHAPTER 01 — THE BEGINNING',
+      title: 'The Beginning',
+      category: 'Origins',
       description:
-        'Editable entry — describe how you started with HTML, CSS, and JavaScript and what sparked your interest in building for the web.',
-      editableNote: 'Add your own timeframe or milestone label',
+        'My introduction to web development and the beginning of my interest in technology.',
     },
     {
-      id: 'journey-02',
-      phase: 'Chapter 02',
-      title: 'Modern Frameworks & Component Systems',
-      category: 'Technical Growth',
+      id: 'chapter-02',
+      chapter: 'CHAPTER 02 — EXPLORATION',
+      title: 'Exploration',
+      category: 'Frontend & Motion',
       description:
-        'Editable entry — highlight your transition into React, TypeScript, Next.js, and structuring clean reusable frontend architectures.',
-      editableNote: 'Replace with your own project or study milestone',
+        'Learning modern frontend technologies and experimenting with website development.',
     },
     {
-      id: 'journey-03',
-      phase: 'Chapter 03',
-      title: 'Creative Engineering & Interactive Motion',
-      category: 'Featured Practice',
+      id: 'chapter-03',
+      chapter: 'CHAPTER 03 — BUILDING',
+      title: 'Building',
+      category: 'Live Production',
       description:
-        'Editable entry — share how you began blending art direction, scroll choreography, and fluid motion into cohesive digital products.',
-      editableNote: 'Customize with key builds or achievements',
+        'Developing my own digital projects, including FlexaFit and Morning Miles.',
     },
     {
-      id: 'journey-04',
-      phase: 'Chapter 04',
-      title: 'Next Frontier — Building With You',
-      category: 'Current Focus',
+      id: 'chapter-04',
+      chapter: 'CHAPTER 04 — THE NEXT FRONTIER',
+      title: 'The Next Frontier',
+      category: 'Vision Ahead',
       description:
-        'Editable entry — outline the kinds of web projects, collaborations, or creative challenges you are excited to take on next.',
-      editableNote: 'Update with your current status or goal',
+        'Exploring new ideas, creative technologies and entrepreneurial opportunities.',
     },
   ] as JourneyMilestone[],
 
+  philosophySection: {
+    kicker: '06. Personal Ethos',
+    heading: 'THINK BEYOND WHAT EXISTS.',
+    statement:
+      "I don't want to limit myself to using technology. I want to understand it, experiment with it and use it to build things that make a difference.",
+    caption: 'Curiosity · Craft · Ambition',
+  },
+
   contact: {
-    heading: "LET'S BUILD SOMETHING EXTRAORDINARY.",
-    supportingText: "Have an idea? Let's turn it into something real.",
+    kicker: '07. Get In Touch',
+    headingLine1: 'HAVE AN IDEA?',
+    headingLine2: "LET'S BUILD IT.",
+    supportingText:
+      'Whether it is a web product, creative collaboration, or an ambitious digital concept, send a note and let us bring it to life.',
     email: 'hello@somir.dev',
-    emailHelper: 'Replace hello@somir.dev in src/data/portfolioData.ts with your direct email address.',
+    emailHelper:
+      'Editable placeholder email — replace hello@somir.dev in src/data/portfolioData.ts with your preferred inbox.',
     ctaLabel: 'Send Inquiry',
     socials: [
       {
+        id: 'instagram',
+        label: 'Instagram',
+        handle: '@the_forsaken_blade',
+        href: 'https://www.instagram.com/the_forsaken_blade',
+        verified: true,
+      },
+      {
         id: 'github',
         label: 'GitHub',
-        handle: '@somir-dev',
+        handle: 'Add your GitHub profile URL',
         href: 'https://github.com/',
+        verified: false,
       },
       {
         id: 'linkedin',
         label: 'LinkedIn',
-        handle: 'in/somir-dev',
+        handle: 'Add your LinkedIn profile URL',
         href: 'https://linkedin.com/',
-      },
-      {
-        id: 'x',
-        label: 'X / Twitter',
-        handle: '@somir_dev',
-        href: 'https://x.com/',
+        verified: false,
       },
     ] as SocialLinkItem[],
   },

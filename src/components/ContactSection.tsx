@@ -9,9 +9,9 @@ import {
 } from '../utils/portfolioHelpers';
 
 const INQUIRY_FOCUS_OPTIONS = [
-  'Web Application',
-  'Creative Portfolio',
+  'Web Platform',
   'Interactive Experience',
+  'Creative Portfolio',
   'Collaboration',
 ];
 
@@ -65,7 +65,7 @@ export function ContactSection() {
     <section
       id="contact"
       aria-labelledby="contact-heading"
-      className="relative w-full bg-[#0A0A0A] py-24 sm:py-32"
+      className="relative w-full scroll-mt-20 bg-[#0A0A0A] py-24 sm:py-32"
     >
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
         <div className="grid grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-16">
@@ -79,13 +79,14 @@ export function ContactSection() {
           >
             <div className="space-y-5">
               <p className="text-xs font-medium tracking-[0.28em] text-[#007BA7]">
-                05. Start A Conversation
+                {contact.kicker}
               </p>
               <h2
                 id="contact-heading"
-                className="font-display text-[clamp(1.9rem,3.8vw,3.15rem)] leading-[1.08] font-bold tracking-[0.04em] text-[#F5F5F7]"
+                className="font-display text-[clamp(2rem,4vw,3.35rem)] leading-[1.06] font-bold tracking-[0.04em] text-[#F5F5F7]"
               >
-                {contact.heading}
+                <span className="block">{contact.headingLine1}</span>
+                <span className="text-brand-gradient block">{contact.headingLine2}</span>
               </h2>
               <p className="text-base leading-relaxed text-[#C8C8D2]">
                 {contact.supportingText}
@@ -132,22 +133,27 @@ export function ContactSection() {
               <p className="text-xs font-medium tracking-[0.2em] text-[#8E8E98]">
                 Social Channels
               </p>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-1">
+              <div className="grid grid-cols-1 gap-3">
                 {contact.socials.map((social) => (
                   <a
                     key={social.id}
                     href={social.href}
                     target="_blank"
                     rel="noreferrer noopener"
-                    className="group flex min-h-[48px] items-center justify-between rounded-xl border border-white/[0.08] bg-[#111114] px-5 py-3 transition-colors duration-200 hover:border-[#FF2D95]/60"
+                    className="group flex min-h-[50px] items-center justify-between gap-4 rounded-xl border border-white/[0.08] bg-[#111114] px-5 py-3 transition-colors duration-200 hover:border-[#007BA7]/70"
                   >
-                    <div className="flex items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
                       <span className="text-sm font-semibold text-[#F5F5F7]">
                         {social.label}
                       </span>
-                      <span className="text-xs text-[#8E8E98]">{social.handle}</span>
+                      <span aria-hidden="true" className="text-white/25">
+                        ·
+                      </span>
+                      <span className="font-mono text-xs text-[#C8C8D2]">
+                        {social.handle}
+                      </span>
                     </div>
-                    <ArrowUpRight className="h-4 w-4 text-[#8E8E98] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#FF2D95]" />
+                    <ArrowUpRight className="h-4 w-4 shrink-0 text-[#8E8E98] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#007BA7]" />
                   </a>
                 ))}
               </div>
@@ -176,7 +182,7 @@ export function ContactSection() {
                     Thank you, {submittedValues.name}.
                   </h3>
                   <p className="text-sm leading-[1.75] text-[#C8C8D2]">
-                    Your project brief has been validated and formatted for{' '}
+                    Your project note has been validated and formatted for{' '}
                     <span className="text-[#F5F5F7]">{contact.email}</span>. Use the
                     button below to open your email client with everything pre-filled, or
                     start a new note.
@@ -233,7 +239,7 @@ export function ContactSection() {
                       }}
                       aria-invalid={Boolean(errors.name)}
                       aria-describedby={errors.name ? 'contact-name-error' : undefined}
-                      placeholder="Alex Mercer"
+                      placeholder="Your name"
                       className="min-h-[48px] w-full rounded-xl border border-white/12 bg-[#0A0A0A] px-4 py-3 text-sm text-[#F5F5F7] placeholder:text-[#666672] focus:border-[#007BA7] focus:outline-none"
                     />
                     {errors.name && (
@@ -329,7 +335,7 @@ export function ContactSection() {
                     }}
                     aria-invalid={Boolean(errors.message)}
                     aria-describedby={errors.message ? 'contact-message-error' : undefined}
-                    placeholder="Tell SOMIR about your vision, timeline, or goals..."
+                    placeholder="Share your idea, goals, or collaboration details..."
                     className="w-full resize-y rounded-xl border border-white/12 bg-[#0A0A0A] px-4 py-3 text-sm leading-relaxed text-[#F5F5F7] placeholder:text-[#666672] focus:border-[#007BA7] focus:outline-none"
                   />
                   {errors.message && (

@@ -30,12 +30,12 @@ export function Footer() {
             </p>
           </div>
 
-          {/* Navigation Links */}
+          {/* Complete Footer Navigation Links (Home, About, Projects, Skills, Journey, Contact) */}
           <nav
             aria-label="Footer navigation"
             className="flex flex-wrap items-center gap-6"
           >
-            {PORTFOLIO_CONFIG.navigation.map((item) => (
+            {PORTFOLIO_CONFIG.footerNavigation.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
@@ -43,7 +43,7 @@ export function Footer() {
                   e.preventDefault();
                   scrollToSection(item.href);
                 }}
-                className="text-xs font-medium tracking-[0.18em] whitespace-nowrap text-[#8E8E98] transition-colors hover:text-[#F5F5F7]"
+                className="text-xs font-medium tracking-[0.16em] whitespace-nowrap text-[#8E8E98] uppercase transition-colors hover:text-[#F5F5F7]"
               >
                 {item.label}
               </a>

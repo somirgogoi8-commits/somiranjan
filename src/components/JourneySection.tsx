@@ -1,19 +1,57 @@
-import { motion } from 'motion/react';
+import { useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { PORTFOLIO_CONFIG } from '../data/portfolioData';
+
+gsap.registerPlugin(ScrollTrigger);
 
 export function JourneySection() {
   const { journeySection, journey } = PORTFOLIO_CONFIG;
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const itemRefs = useRef<Array<HTMLLIElement | null>>([]);
+
+  useEffect(() => {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const section = sectionRef.current;
+    if (prefersReduced || !section) return;
+
+    const items = itemRefs.current.filter((el): el is HTMLLIElement => el !== null);
+    if (items.length === 0) return;
+
+    const ctx = gsap.context(() => {
+      items.forEach((item) => {
+        gsap.fromTo(
+          item,
+          { opacity: 0, y: 28 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.72,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: item,
+              start: 'top 84%',
+              once: true,
+            },
+          },
+        );
+      });
+    }, section);
+
+    return () => ctx.revert();
+  }, []);
 
   return (
     <section
       id="journey"
+      ref={sectionRef}
       aria-labelledby="journey-heading"
-      className="relative w-full bg-[#0A0A0A] py-24 sm:py-32"
+      className="relative w-full scroll-mt-20 bg-[#0A0A0A] py-24 sm:py-32"
     >
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
         <div className="mb-16 max-w-2xl space-y-4">
-          <p className="text-xs font-medium tracking-[0.28em] text-[#FF2D95]">
-            04. Chronology
+          <p className="text-xs font-medium tracking-[0.28em] text-[#007BA7]">
+            {journeySection.kicker}
           </p>
           <h2
             id="journey-heading"
@@ -30,25 +68,24 @@ export function JourneySection() {
         <div className="relative">
           <div
             aria-hidden="true"
-            className="absolute top-2 bottom-2 left-4 w-px bg-gradient-to-b from-[#007BA7] via-[#7A4EA0] to-[#FF2D95] lg:left-1/2 lg:-translate-x-1/2"
+            className="absolute top-2 bottom-2 left-4 w-px bg-gradient-to-b from-[#007BA7] via-[#4D5E9E] to-[#FF2D95] lg:left-1/2 lg:-translate-x-1/2"
           />
 
           <ol className="space-y-12 lg:space-y-16">
             {journey.map((entry, idx) => {
               const isLeft = idx % 2 === 0;
               return (
-                <motion.li
+                <li
                   key={entry.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.6, delay: idx * 0.06, ease: [0.16, 1, 0.3, 1] }}
+                  ref={(el) => {
+                    itemRefs.current[idx] = el;
+                  }}
                   className="relative grid grid-cols-1 items-start pl-12 lg:grid-cols-2 lg:gap-16 lg:pl-0"
                 >
-                  {/* Static Geometric Node on Timeline Spine (no pulsing dots) */}
+                  {/* Geometric Spine Node */}
                   <span
                     aria-hidden="true"
-                    className={`absolute top-6 left-[11px] h-2.5 w-2.5 rotate-45 border bg-[#0A0A0A] lg:left-1/2 lg:-translate-x-1/2 ${
+                    className={`absolute top-7 left-[11px] h-2.5 w-2.5 rotate-45 border bg-[#0A0A0A] lg:left-1/2 lg:-translate-x-1/2 ${
                       idx % 2 === 0 ? 'border-[#007BA7]' : 'border-[#FF2D95]'
                     }`}
                   />
@@ -60,7 +97,13 @@ export function JourneySection() {
                   >
                     <div className="liquid-glass-interactive rounded-2xl p-6 sm:p-8">
                       <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#8E8E98]">
-                        <span className="font-mono text-[#007BA7]">{entry.phase}</span>
+                        <span
+                          className={`font-mono font-medium tracking-[0.14em] ${
+                            idx % 2 === 0 ? 'text-[#007BA7]' : 'text-[#FF2D95]'
+                          }`}
+                        >
+                          {entry.chapter}
+                        </span>
                         <span aria-hidden="true">·</span>
                         <span>{entry.category}</span>
                       </div>
@@ -69,16 +112,12 @@ export function JourneySection() {
                         {entry.title}
                       </h3>
 
-                      <p className="mt-3 text-sm leading-[1.75] text-[#C8C8D2]">
+                      <p className="mt-3 text-sm leading-[1.78] text-[#C8C8D2]">
                         {entry.description}
-                      </p>
-
-                      <p className="mt-5 border-t border-white/[0.08] pt-4 text-xs text-[#8E8E98]">
-                        {entry.editableNote}
                       </p>
                     </div>
                   </div>
-                </motion.li>
+                </li>
               );
             })}
           </ol>
